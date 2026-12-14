@@ -203,10 +203,6 @@ I used the **Code0 VS Code extension** throughout development to understand the 
 ### Task 3–5
 ...
 
-## Credits
-
-- The frontend UI started from the open-source [AI CRM Dashboard UI boilerplate](https://github.com/time-to-program/ai-crm-dashboard-ui-boilerplate-code) (mock data only). I built the backend, connected the UI to the real API, added validation, fixed bugs and rebranded the app.
-
 ## Author
 
 **Ankit Gupta**

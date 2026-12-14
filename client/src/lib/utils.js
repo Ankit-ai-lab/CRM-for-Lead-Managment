@@ -9,7 +9,7 @@ export function cn(...inputs) {
   return twMerge(clsx(inputs));
 }
 
-/** Return the uppercase initials for a name (e.g. "Sujon Ahmed" -> "SA"). */
+/** Return the uppercase initials for a name (e.g. "Ankit Gupta" -> "AG"). */
 export function initials(name = "") {
   return name
     .trim()
