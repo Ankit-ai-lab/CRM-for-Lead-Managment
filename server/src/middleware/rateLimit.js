@@ -1,4 +1,4 @@
-import rateLimit from "express-rate-limit";
+import { rateLimit } from "express-rate-limit";
 
 /* Per-IP rate limiters. Blocked requests get 429 in the app's standard
    { success: false, message } shape (see middleware/error.js) instead of the
