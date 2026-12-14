@@ -1,7 +1,7 @@
 import axios from "axios";
 
 /* localStorage key for the auth token — used by AuthContext and the client below. */
-export const TOKEN_KEY = "ttp_crm_token";
+export const TOKEN_KEY = "ankit_crm_token";
 
 const baseURL = import.meta.env.VITE_API_URL || "http://localhost:8000/api";
 

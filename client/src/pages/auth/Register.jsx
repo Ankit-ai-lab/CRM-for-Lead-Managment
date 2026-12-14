@@ -44,7 +44,7 @@ export default function Register() {
           <div className="relative">
             <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-soft" />
             <Input
-              placeholder="Sujon Ahmed"
+              placeholder="Your full name"
               className="pl-9"
               {...register("name", rules.requiredText("Name", { min: 2, max: 80 }))}
             />
