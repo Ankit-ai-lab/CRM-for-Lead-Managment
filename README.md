@@ -199,45 +199,20 @@ Demo video: TODO (2–3 min Loom / YouTube unlisted link)
 
 ## 10. AI development experience: Code0
 
-I used the **Code0 VS Code extension** to add features, write tests and review the backend. For each task, Code0 first wrote a plan, and it only changed code after I approved that plan. I treated every suggestion as a draft: I read the changes, ran them locally, and checked the result myself before keeping them. Code0's plan notes for each task are saved in `.code0/tasks/`.
+I used the **Code0 VS Code extension** for 3 development tasks. For each one, Code0 wrote a plan, I approved it, and then I tested the result myself before keeping it. The plan notes are in `.code0/tasks/`.
 
-### Task 1: Rate limiting for login, register and AI endpoints
-- **What I asked Code0:** "Add express-rate-limit to the backend: max 10 requests per 15 minutes per IP on POST /api/auth/login and /api/auth/register, and max 20 per minute on /api/ai/*. Responses must use our format { success: false, message }. Keep the existing project structure (put it in src/middleware)."
-- **How it helped:**
-  - It planned the change first, covering limits, route order and risks such as users behind a proxy sharing one IP.
-  - It then created `server/src/middleware/rateLimit.js` with two limiters, `authLimiter` and `aiLimiter`, each with a custom handler that returns `429` in our JSON format.
-  - It wired them into `auth.routes.js` and `ai.routes.js`. On the AI routes, `protect` runs first, so unauthenticated calls don't use up the quota.
-  - It also added `tests/rate-limit.test.js`.
-- **What I verified myself:**
-  - I ran `npm test`. 10 wrong-password logins return `401` and the 11th returns `429` with `{ success: false, message }`. 20 AI calls succeed and the 21st is blocked.
-  - I also checked that normal login and the AI buttons still work in the app.
-- **Outcome:** Login and register are protected from password brute-forcing, and paid AI calls can't be spammed. A known limitation: the counter is in memory, so it resets when the server restarts.
+| # | Task | What Code0 did | How I verified it | Result |
+|---|---|---|---|---|
+| 1 | **Rate limiting** | Added `middleware/rateLimit.js` and wired it into the auth and AI routes. Limits: 10 logins/registers per 15 min, 20 AI calls per min. | `npm test`: the 11th login and the 21st AI call return `429 { success: false, message }`. | Protects against brute-force logins and AI spam. ✅ |
+| 2 | **Automated API tests** | Set up Jest + Supertest + an in-memory MongoDB (`jest.config.js`, `tests/`). Tests cover register, login, token checks, lead validation and data isolation between users. | **8/8 tests pass.** When I removed the email validator, the test failed, which proves the tests are real. | Core flows are checked with one command. ✅ |
+| 3 | **Security review** | Reviewed `server/src` for NoSQL injection, missing owner checks, error handling and data leaks. | I checked each point in the code: filters only accept strings, `findOwned()` / `ownedRef()` scope every query to the owner, `pick()` whitelists body fields, and errors go through one central handler. | No critical issues. Input validation and owner checks confirmed. ✅ |
 
-### Task 2: Automated API tests (Jest + Supertest + in-memory MongoDB)
-- **What I asked Code0:** "In the server folder, add Jest + Supertest tests using mongodb-memory-server. Import the Express app from src/app.js (don't start server.js). Test: register, login with wrong password (401), GET /api/auth/me without a token (401), creating a lead with an invalid email (400), creating a valid lead (201), and that a second user gets 404 on the first user's lead. Add an npm test script."
-- **How it helped:**
-  - It created `server/jest.config.js`, a test env shim (`tests/test-env.js`) and `tests/setup.js`. The setup starts a temporary MongoDB in memory and clears the data after each test.
-  - It wrote `tests/auth.test.js` and `tests/lead.test.js`.
-  - It solved the ES-module + Windows setup with `cross-env NODE_OPTIONS=--experimental-vm-modules`.
-- **What I verified myself:**
-  - `npm test` → **8 tests pass** (including the rate-limit tests), and my real Atlas database is never touched.
-  - To prove the tests actually catch bugs, I removed the email validator from `models/Lead.js`. The "invalid email" test **failed**, and after I put it back it passed again.
-- **Outcome:** I can check registration, login, validation and data isolation between users with one command.
+**Prompts used**
+1. *"Add express-rate-limit: 10 req / 15 min per IP on login and register, 20 / min on /api/ai/*, responses in our { success: false, message } format, put it in src/middleware."*
+2. *"Add Jest + Supertest tests with mongodb-memory-server: register, wrong password (401), /me without token (401), invalid lead email (400), valid lead (201), second user gets 404 on the first user's lead. Add npm test."*
+3. *"Review backend/src for NoSQL injection, missing owner checks, unhandled errors and data leaks between users. List each issue and say if it's real."*
 
-### Task 3: Backend security review
-- **What I asked Code0:** "Review backend/src for security and correctness problems: NoSQL injection, missing owner checks, unhandled errors, and data that could leak between users. List each issue with file and line, and say if it's real or not."
-- **How it helped:** <PASTE a 2–3 line summary of what Code0 reported>
-- **What I verified myself:** I checked each point in the code:
-  - **NoSQL injection:** list filters only accept plain strings (`lead.service.js`, `task.service.js`), so a query like `?status[$ne]=x` can't inject an operator. Search text is escaped with `escapeRegex`.
-  - **Data leaking between users:** every read, update and delete goes through `findOwned()`, which filters by `owner`. Linked leads and contacts on notes and tasks are checked with `ownedRef()`. The test "second user gets 404" confirms this.
-  - **Protected fields:** `pick()` whitelists the fields a request body can set, so a user can't change `owner`.
-  - **Errors:** all async handlers go through `asyncHandler`, and the central error handler hides internal error details in production.
-- **Outcome:** <PASTE what you changed, or: "No critical issues; Code0's points were already handled by the checks above. The remaining risk I noted is the JWT stored in localStorage (listed under Known limitations).">
-
-### Reflection
-- **Where Code0 helped most:** setting up Jest with ES modules and an in-memory MongoDB on Windows, which has many configuration pitfalls.
-- **Where I had to correct it:** its package install moved `dotenv` into devDependencies, even though the server needs it at runtime, and it added unused packages (`ts-node`, `@types/*`). It also put the test-only env file inside `src/`. I fixed all of these.
-- **What I learned:** always run and break the generated code yourself. Seeing a test fail after removing a validator is what proved the tests are real.
+**What I corrected myself:** Code0's install moved `dotenv` to devDependencies and added unused packages, and it put the test env file in `src/`. I fixed all three.
 
 ## Author
 
