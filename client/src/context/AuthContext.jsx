@@ -10,15 +10,12 @@ const AuthContext = createContext(null);
  */
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true); // true until session is resolved
+  // Only "loading" while a stored token is being checked against /auth/me.
+  const [loading, setLoading] = useState(() => Boolean(localStorage.getItem(TOKEN_KEY)));
 
   // On mount, attempt to restore the session from a stored token.
   useEffect(() => {
-    const token = localStorage.getItem(TOKEN_KEY);
-    if (!token) {
-      setLoading(false);
-      return;
-    }
+    if (!localStorage.getItem(TOKEN_KEY)) return;
     authApi
       .me()
       .then((res) => setUser(res.user))

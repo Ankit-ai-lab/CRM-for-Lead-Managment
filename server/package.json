@@ -1,13 +1,14 @@
 {
   "name": "ankit-crm-backend",
   "version": "1.0.0",
-  "description": "Ankit CRM — AI-powered SaaS CRM backend (Express + MongoDB + OpenRouter)",
+  "description": "Ankit CRM \u2014 AI-powered SaaS CRM backend (Express + MongoDB + OpenRouter)",
   "main": "server.js",
   "type": "module",
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js",
-    "seed": "node seed.js"
+    "seed": "node seed.js",
+    "test": "cross-env NODE_OPTIONS=--experimental-vm-modules NODE_ENV=test jest --runInBand"
   },
   "keywords": [
     "crm",
@@ -25,20 +26,18 @@
   "dependencies": {
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
+    "dotenv": "^18.0.10",
     "express": "^4.19.2",
+    "express-rate-limit": "^8.7.6",
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.5.1",
     "morgan": "^1.10.0"
   },
   "devDependencies": {
-    "@types/jest": "^30.0.0",
-    "@types/node": "^26.6.12",
     "cross-env": "^10.1.0",
-    "dotenv": "^18.0.10",
     "jest": "^30.5.2",
     "mongodb-memory-server": "^12.0.0",
     "nodemon": "^3.1.4",
-    "supertest": "^7.3.2",
-    "ts-node": "^10.9.2"
+    "supertest": "^7.3.2"
   }
 }

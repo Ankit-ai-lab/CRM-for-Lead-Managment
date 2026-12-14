@@ -108,14 +108,19 @@ export default function Contacts() {
   const [favLoading, setFavLoading] = useState({}); // { [id]: bool }
 
   // Fetch all contacts and store them
-  const load = () => {
-    setContacts(null);
+  const fetchContacts = () => {
     contactsApi
       .list()
       .then((res) => setContacts(res.contacts))
       .catch(() => setContacts([]));
   };
-  useEffect(load, []);
+  useEffect(() => { fetchContacts(); }, []);
+
+  // Post-mutation reload: back to loading, then fetch.
+  const load = () => {
+    setContacts(null);
+    fetchContacts();
+  };
 
   // ── Derived data ────────────────────────────────────────────────────
 

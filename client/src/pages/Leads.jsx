@@ -59,12 +59,20 @@ export default function Leads() {
   const [bulkOpen, setBulkOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
+  // Fetch only — state is set inside the promise callbacks, never synchronously
+  // in an effect (react-hooks/set-state-in-effect).
+  const fetchLeads = () =>
+    leadsApi.list().then((res) => setLeads(res.leads)).catch(() => setLeads([]));
+
+  // Post-mutation reload: back to loading + clear selection, then fetch.
   const load = () => {
     setLeads(null);
     setSelected(new Set());
-    leadsApi.list().then((res) => setLeads(res.leads)).catch(() => setLeads([]));
+    fetchLeads();
   };
-  useEffect(load, []);
+  useEffect(() => {
+    fetchLeads();
+  }, []);
 
   /* ── Derived data ─────────────────────────────────────────────────── */
   // Counts per stage drive the quick-filter chips (independent of the active

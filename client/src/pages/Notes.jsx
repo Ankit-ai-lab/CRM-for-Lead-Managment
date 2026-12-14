@@ -272,13 +272,19 @@ export default function Notes() {
   const [deleting, setDeleting] = useState(false);
 
   // ── Fetch ─────────────────────────────────────────────────────────────────
+  // Fetch only — state is set inside the promise callbacks, never synchronously
+  // in an effect (react-hooks/set-state-in-effect).
+  const fetchNotes = () =>
+    notesApi.list().then((res) => setNotes(res.notes)).catch(() => setNotes([]));
+
+  // Post-mutation reload: back to loading, then fetch.
   const load = () => {
     setNotes(null);
-    notesApi.list().then((res) => setNotes(res.notes)).catch(() => setNotes([]));
+    fetchNotes();
   };
 
   useEffect(() => {
-    load();
+    fetchNotes();
     leadsApi.list().then((res) => setLeads(res.leads ?? [])).catch(() => {});
   }, []);
 

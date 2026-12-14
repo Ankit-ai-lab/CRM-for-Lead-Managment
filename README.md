@@ -25,6 +25,7 @@ Ankit CRM is a full-stack CRM for small sales teams and freelancers. It keeps le
 | **AI sales insights** | Analyzes the pipeline numbers and returns a health score, observations and recommendations. |
 | **Validation** | The same format rules run on the frontend (inline field errors) and the backend (Mongoose validators). This covers email, phone, value range, tags, lengths, dates, URLs and password strength. |
 | **Multi-tenant** | Every record has an `owner`, so users only ever see their own data. |
+| **Rate limiting** | Login and register allow 10 requests per 15 min per IP. AI endpoints allow 20 per minute. Both return a 429 JSON error after that. |
 
 ## 2. Tech stack
 
@@ -32,6 +33,7 @@ Ankit CRM is a full-stack CRM for small sales teams and freelancers. It keeps le
 - **Backend:** Node.js 18+, Express 4, Mongoose 8, jsonwebtoken, bcryptjs, cors, morgan, dotenv
 - **Database:** MongoDB Atlas
 - **AI:** OpenRouter Chat Completions API using JSON-schema structured output (`google/gemini-3.8-flash`)
+- **Testing:** Jest, Supertest, mongodb-memory-server
 - **Dev tools:** VS Code, **Code0 VS Code extension**, nodemon, ESLint
 
 ## 3. Architecture
@@ -141,6 +143,8 @@ cd server && npm run dev        # http://localhost:8000/api
 cd client && npm run dev       # http://localhost:5173
 ```
 
+Run the API tests with `cd server && npm test`.
+
 Open the app and click **"Try the demo account"** (`ankit@ankitcrm.com` / `Test@1234`, created by `npm run seed`), or register a new account.
 
 ## 7. Screenshots / demo
@@ -174,7 +178,10 @@ Demo video: TODO (2–3 min Loom / YouTube unlisted link)
 - **The configured model `google/gemini-2.5-flash` was retired on OpenRouter (404).** Switched to a current Flash model, configurable through `.env`.
 - **Deleting a lead left dangling references.** Its notes and tasks are now unlinked in the same operation.
 
-> TODO: add the automated test suite results here (see Code0 task 2).
+**Automated tests** (`cd server && npm test`): Jest + Supertest against an in-memory MongoDB, so the real database is never touched. **8 tests, all passing:**
+- Register (201, token returned, password never exposed). Login with a wrong password (401). `/auth/me` without a token (401).
+- A lead with an invalid email (400). A valid lead (201). A second user reading the first user's lead (404).
+- Rate limits: the 11th login within 15 minutes and the 21st AI call within 1 minute both return 429 in the standard error format.
 
 ## 9. Known limitations
 
@@ -183,7 +190,6 @@ Demo video: TODO (2–3 min Loom / YouTube unlisted link)
 - Workspaces are single-user. There are no team accounts or sharing, although the `role` field is ready for it.
 - AI features depend on OpenRouter availability and account credits. Results are not cached, and each click costs a request.
 - Monthly trend buckets use UTC dates.
-- There is no rate limiting on auth or AI endpoints.
 
 ## 10. AI development experience: Code0
 

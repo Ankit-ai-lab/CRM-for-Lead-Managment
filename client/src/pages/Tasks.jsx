@@ -391,13 +391,19 @@ export default function Tasks() {
   const [deleting, setDeleting] = useState(false);
 
   // ── Data loading ─────────────────────────────────────────────────────────
-  const load = () => {
-    setTasks(null);
+  const fetchTasks = () => {
+    /* fetch-only: no sync setState */
     tasksApi.list().then((res) => setTasks(res.tasks)).catch(() => setTasks([]));
   };
 
+  // Post-mutation reload: back to loading, then fetch.
+  const load = () => {
+    setTasks(null);
+    fetchTasks();
+  };
+
   useEffect(() => {
-    load();
+    fetchTasks();
     leadsApi.list().then((res) => setLeads(res.leads)).catch(() => {});
   }, []);
 
